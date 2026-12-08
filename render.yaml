@@ -1,0 +1,24 @@
+services:
+  - type: web
+    name: smartchat-ai
+    runtime: python
+    buildCommand: pip install -r requirements.txt
+    startCommand: python -m waitress --listen=0.0.0.0:$PORT app:app
+    envVars:
+      - key: FLASK_ENV
+        value: production
+      - key: SECRET_KEY
+        generateValue: true
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: GEMINI_MODEL
+        value: gemini-3.5-flash-lite
+      - key: DATABASE_URL
+        fromDatabase:
+          name: smartchat-db
+          property: connectionString
+
+databases:
+  - name: smartchat-db
+    databaseName: smartchat_ai
+    plan: free
