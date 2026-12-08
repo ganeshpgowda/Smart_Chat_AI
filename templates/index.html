@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SmartChat AI — Intelligent Conversational Assistant</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Mobile overlay -->
+    <div id="sidebar-overlay" class="sidebar-overlay" aria-hidden="true"></div>
+
+    <!-- Sidebar: Conversation History -->
+    <aside id="sidebar" class="sidebar" aria-label="Conversation history">
+      <div class="sidebar-header">
+        <div class="brand">
+          <span class="brand-icon" aria-hidden="true">✦</span>
+          <div>
+            <span class="brand-name">SmartChat AI</span>
+            <span class="brand-tag">Studio</span>
+          </div>
+        </div>
+        <button id="new-chat-btn" class="btn-primary" type="button" title="Start a new conversation">
+          + New Chat
+        </button>
+        <div class="sidebar-search-wrap">
+          <input
+            id="conversation-search"
+            type="search"
+            class="sidebar-search"
+            placeholder="Search conversations..."
+            aria-label="Search conversations"
+          />
+        </div>
+      </div>
+
+      <div class="sidebar-section-label">Conversations</div>
+      <nav id="conversation-list" class="conversation-list" aria-label="Saved conversations">
+        <!-- Populated dynamically -->
+      </nav>
+
+      <div class="sidebar-footer">
+        <button id="api-status-badge" class="status-badge status-btn" type="button" title="Configure Gemini API Key">
+          <span class="status-dot"></span>
+          <span id="api-status-text">Checking API...</span>
+        </button>
+        <button id="theme-toggle-btn" class="btn-ghost" type="button" title="Toggle light/dark theme">
+          ☀ Theme
+        </button>
+      </div>
+    </aside>
+
+    <!-- API Key Modal -->
+    <div id="api-key-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="api-modal-title">
+      <div class="modal-card">
+        <div class="modal-header">
+          <h2 id="api-modal-title">Configure Gemini API Key</h2>
+          <button id="api-modal-close" class="icon-btn" type="button" aria-label="Close">✕</button>
+        </div>
+        <p class="modal-desc">
+          Enter your Google Gemini API key from
+          <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener noreferrer">Google AI Studio</a>.
+          It will be saved locally in <code>.env</code>.
+        </p>
+        <form id="api-key-form" class="modal-form">
+          <input
+            id="api-key-input"
+            type="password"
+            class="modal-input"
+            placeholder="AIza..."
+            autocomplete="off"
+            required
+          />
+          <button type="submit" class="btn-primary">Save API Key</button>
+        </form>
+      </div>
+    </div>
+
+    <!-- Main Chat Area -->
+    <main class="chat-main">
+      <header class="chat-header">
+        <div class="header-left">
+          <button id="menu-toggle-btn" class="icon-btn mobile-only" type="button" aria-label="Open sidebar">
+            ☰
+          </button>
+          <div>
+            <h1 id="active-chat-title" class="chat-title">New Conversation</h1>
+            <p class="chat-subtitle">Powered by Google Gemini • Context-aware assistant</p>
+          </div>
+        </div>
+
+        <div class="header-controls">
+          <label class="control-group">
+            <span class="control-label">Mode</span>
+            <select id="mode-select" class="select-input" aria-label="Assistant mode">
+              <option value="general">General</option>
+              <option value="programming">Programming</option>
+              <option value="summarize">Summarize</option>
+              <option value="learning">Learning</option>
+              <option value="writing">Writing</option>
+            </select>
+          </label>
+
+          <label class="control-group">
+            <span class="control-label">Language</span>
+            <select id="language-select" class="select-input" aria-label="Response language">
+              <option value="auto">Auto-detect</option>
+              <option value="English">English</option>
+              <option value="Spanish">Spanish</option>
+              <option value="French">French</option>
+              <option value="German">German</option>
+              <option value="Hindi">Hindi</option>
+              <option value="Japanese">Japanese</option>
+              <option value="Chinese">Chinese</option>
+            </select>
+          </label>
+
+          <button id="export-btn" class="btn-ghost hidden" type="button" title="Export conversation as Markdown">
+            ⬇ Export
+          </button>
+        </div>
+      </header>
+
+      <div id="error-banner" class="error-banner hidden" role="alert">
+        <span id="error-banner-text"></span>
+        <button id="error-close-btn" class="icon-btn" type="button" aria-label="Dismiss error">✕</button>
+      </div>
+
+      <section id="messages-container" class="messages-container" aria-live="polite">
+        <div id="welcome-screen" class="welcome-screen">
+          <div class="welcome-badge">✦ SmartChat AI Studio</div>
+          <h2>How can I help you today?</h2>
+          <p>
+            Ask anything — from debugging code and summarizing long articles to learning new topics
+            or conversing in your preferred language.
+          </p>
+        </div>
+      </section>
+
+      <footer class="composer-wrapper">
+        <div class="mode-pills" id="mode-pills" role="tablist" aria-label="Quick mode selector">
+          <button type="button" class="mode-pill active" data-mode="general">✦ General</button>
+          <button type="button" class="mode-pill" data-mode="programming">💻 Code</button>
+          <button type="button" class="mode-pill" data-mode="summarize">📝 Summarize</button>
+          <button type="button" class="mode-pill" data-mode="learning">🎓 Learn</button>
+          <button type="button" class="mode-pill" data-mode="writing">✍ Write</button>
+        </div>
+
+        <form id="chat-form" class="composer-form">
+          <textarea
+            id="message-input"
+            class="composer-input"
+            rows="1"
+            placeholder="Message SmartChat AI... (Enter to send, Shift+Enter for new line)"
+            aria-label="Message input"
+          ></textarea>
+          <button id="send-btn" class="send-btn" type="submit" title="Send message">
+            Send ↑
+          </button>
+        </form>
+        <div class="composer-hint">
+          Context from this conversation is sent with each message. Verify critical code or facts.
+        </div>
+      </footer>
+    </main>
+  </div>
+
+  <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+</body>
+</html>
